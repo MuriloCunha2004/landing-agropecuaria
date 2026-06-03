@@ -54,6 +54,24 @@ function buildPrompt({ product, notes, socialLabel }) {
   ].join(" ");
 }
 
+async function readJsonBody(request) {
+  if (request.body && typeof request.body === "object") {
+    return request.body;
+  }
+
+  if (typeof request.body === "string") {
+    return JSON.parse(request.body || "{}");
+  }
+
+  let rawBody = "";
+
+  for await (const chunk of request) {
+    rawBody += chunk;
+  }
+
+  return rawBody ? JSON.parse(rawBody) : {};
+}
+
 export default async function handler(request, response) {
   if (request.method !== "POST") {
     response.status(405).json({ error: "Use POST." });
@@ -66,10 +84,14 @@ export default async function handler(request, response) {
   }
 
   try {
-    const { product, notes, socialLabel, width, height } = request.body || {};
+    const body = await readJsonBody(request);
+    const { product, notes, socialLabel, width, height } = body;
 
     if (!product || !notes || !socialLabel || !width || !height) {
-      response.status(400).json({ error: "Produto, observações, rede social e tamanho são obrigatórios." });
+      response.status(400).json({
+        error: "Produto, observações, rede social e tamanho são obrigatórios.",
+        receivedFields: Object.keys(body)
+      });
       return;
     }
 
