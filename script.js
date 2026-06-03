@@ -659,10 +659,13 @@ adForm.addEventListener("submit", async (event) => {
     await drawAdArt(product, notes, social, aiImageSrc);
     adMessage.textContent = "Propaganda com imagem de IA gerada. Você já pode baixar em PNG.";
   } catch (error) {
-    await drawAdArt(product, notes, social);
-    adMessage.textContent = "API de IA não configurada ainda. Gerei uma versão local temporária.";
+    adPreview.hidden = true;
+    adMessage.textContent = "A API de IA ainda não está configurada ou falhou. Configure OPENAI_API_KEY no servidor para gerar imagens realistas.";
+    adMessage.classList.remove("is-success");
   } finally {
-    adPreview.hidden = false;
+    if (adCanvas.width > 0 && adMessage.classList.contains("is-success")) {
+      adPreview.hidden = false;
+    }
     generateAdButton.disabled = false;
     generateAdButton.textContent = "Gerar Propaganda";
   }
