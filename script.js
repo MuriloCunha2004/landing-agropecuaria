@@ -31,6 +31,7 @@ const adCanvas = document.querySelector("#adCanvas");
 const adMessage = document.querySelector("#adMessage");
 const previewSize = document.querySelector("#previewSize");
 const downloadAdButton = document.querySelector("#downloadAd");
+const generateAdButton = adForm.querySelector("button[type='submit']");
 
 function buildWhatsAppUrl(message) {
   return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
@@ -169,6 +170,105 @@ function drawBadge(context, text, x, y, scale, fill = AD_COLORS.yellow, color = 
   context.textAlign = "center";
   context.fillText(text.toUpperCase(), x + width / 2, y + height * 0.64);
   context.textAlign = "left";
+}
+
+function drawImageCover(context, image, x, y, width, height) {
+  const imageRatio = image.width / image.height;
+  const frameRatio = width / height;
+  let sourceWidth = image.width;
+  let sourceHeight = image.height;
+  let sourceX = 0;
+  let sourceY = 0;
+
+  if (imageRatio > frameRatio) {
+    sourceWidth = image.height * frameRatio;
+    sourceX = (image.width - sourceWidth) / 2;
+  } else {
+    sourceHeight = image.width / frameRatio;
+    sourceY = (image.height - sourceHeight) / 2;
+  }
+
+  context.drawImage(image, sourceX, sourceY, sourceWidth, sourceHeight, x, y, width, height);
+}
+
+function loadImage(src) {
+  return new Promise((resolve, reject) => {
+    const image = new Image();
+    image.onload = () => resolve(image);
+    image.onerror = reject;
+    image.src = src;
+  });
+}
+
+async function requestAIImage(product, notes, socialKey) {
+  const format = SOCIAL_FORMATS[socialKey];
+  const response = await fetch("/api/generate-ad", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({
+      product,
+      notes,
+      socialLabel: format.label,
+      width: format.width,
+      height: format.height
+    })
+  });
+
+  const data = await response.json();
+
+  if (!response.ok || !data.imageBase64) {
+    throw new Error(data.error || "A API de imagem ainda não está configurada.");
+  }
+
+  return `data:image/png;base64,${data.imageBase64}`;
+}
+
+async function drawAIAdArt(product, notes, socialKey, imageSrc) {
+  const format = SOCIAL_FORMATS[socialKey];
+  const context = adCanvas.getContext("2d");
+  const image = await loadImage(imageSrc);
+  const isVertical = format.height > format.width;
+  const scale = format.width / 1080;
+  const padding = isVertical ? 82 * scale : 58 * scale;
+
+  adCanvas.width = format.width;
+  adCanvas.height = format.height;
+  context.clearRect(0, 0, format.width, format.height);
+  drawImageCover(context, image, 0, 0, format.width, format.height);
+
+  const topGradient = context.createLinearGradient(0, 0, 0, format.height);
+  topGradient.addColorStop(0, "rgba(24, 59, 38, 0.74)");
+  topGradient.addColorStop(0.42, "rgba(24, 59, 38, 0.20)");
+  topGradient.addColorStop(1, "rgba(24, 59, 38, 0.88)");
+  context.fillStyle = topGradient;
+  context.fillRect(0, 0, format.width, format.height);
+
+  drawBadge(context, "Oferta Verdes Campos", padding, padding, scale);
+
+  context.fillStyle = AD_COLORS.white;
+  context.font = `900 ${isVertical ? 76 * scale : 48 * scale}px Arial`;
+  wrapCanvasText(context, product.toUpperCase(), padding, isVertical ? format.height - 520 * scale : format.height - 260 * scale, format.width - padding * 2, isVertical ? 86 * scale : 56 * scale, 2);
+
+  context.fillStyle = AD_COLORS.cream;
+  context.font = `700 ${isVertical ? 44 * scale : 28 * scale}px Arial`;
+  wrapCanvasText(context, notes, padding, isVertical ? format.height - 340 * scale : format.height - 150 * scale, format.width - padding * 2, isVertical ? 58 * scale : 38 * scale, isVertical ? 3 : 2);
+
+  const ctaHeight = isVertical ? 112 * scale : 70 * scale;
+  const ctaY = format.height - padding - ctaHeight;
+  drawRoundedPanel(context, padding, ctaY, format.width - padding * 2, ctaHeight, 18 * scale, AD_COLORS.yellow, false);
+  context.fillStyle = AD_COLORS.darkGreen;
+  context.textAlign = "center";
+  context.font = `900 ${isVertical ? 42 * scale : 28 * scale}px Arial`;
+  context.fillText("Peça agora pelo WhatsApp", format.width / 2, ctaY + ctaHeight * 0.64);
+  context.textAlign = "left";
+
+  context.fillStyle = "rgba(255, 255, 255, 0.9)";
+  context.font = `800 ${isVertical ? 30 * scale : 22 * scale}px Arial`;
+  context.fillText("Verdes Campos Agropecuária e Ferragem", padding, format.height - padding * 0.38);
+
+  previewSize.textContent = `${format.label} - ${format.width}x${format.height}px`;
 }
 
 function drawFeedBag(context, x, y, scale, label) {
@@ -451,7 +551,12 @@ function drawThemeIllustration(context, visual, x, y, scale) {
   drawers[visual](context, x, y, scale);
 }
 
-function drawAdArt(product, notes, socialKey) {
+async function drawAdArt(product, notes, socialKey, aiImageSrc = "") {
+  if (aiImageSrc) {
+    await drawAIAdArt(product, notes, socialKey, aiImageSrc);
+    return;
+  }
+
   const format = SOCIAL_FORMATS[socialKey];
   const context = adCanvas.getContext("2d");
   const isVertical = format.height > format.width;
@@ -530,7 +635,7 @@ function drawAdArt(product, notes, socialKey) {
   previewSize.textContent = `${format.label} - ${format.width}x${format.height}px`;
 }
 
-adForm.addEventListener("submit", (event) => {
+adForm.addEventListener("submit", async (event) => {
   event.preventDefault();
 
   const product = document.querySelector("#adProduct").value;
@@ -544,10 +649,23 @@ adForm.addEventListener("submit", (event) => {
     return;
   }
 
-  drawAdArt(product, notes, social);
-  adMessage.textContent = "Propaganda gerada. Você já pode baixar a imagem em PNG.";
+  generateAdButton.disabled = true;
+  generateAdButton.textContent = "Gerando...";
+  adMessage.textContent = "Gerando imagem criativa com IA...";
   adMessage.classList.add("is-success");
-  adPreview.hidden = false;
+
+  try {
+    const aiImageSrc = await requestAIImage(product, notes, social);
+    await drawAdArt(product, notes, social, aiImageSrc);
+    adMessage.textContent = "Propaganda com imagem de IA gerada. Você já pode baixar em PNG.";
+  } catch (error) {
+    await drawAdArt(product, notes, social);
+    adMessage.textContent = "API de IA não configurada ainda. Gerei uma versão local temporária.";
+  } finally {
+    adPreview.hidden = false;
+    generateAdButton.disabled = false;
+    generateAdButton.textContent = "Gerar Propaganda";
+  }
 });
 
 downloadAdButton.addEventListener("click", () => {
