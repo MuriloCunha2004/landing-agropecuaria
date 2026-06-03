@@ -1,4 +1,4 @@
-const WHATSAPP_NUMBER = "5511999999999";
+const WHATSAPP_NUMBER = "5554996802274";
 const DEFAULT_MESSAGE = "Olá! Vim pelo site da Verdes Campos e gostaria de atendimento.";
 
 const menuButton = document.querySelector(".menu-toggle");
