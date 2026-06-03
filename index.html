@@ -6,7 +6,7 @@
   <meta name="description" content="Verdes Campos Agropecuária e Ferragem: rações, medicamentos veterinários, ferramentas, sementes, adubos e atendimento pelo WhatsApp.">
   <title>Verdes Campos Agropecuária e Ferragem</title>
   <link rel="preconnect" href="https://images.unsplash.com">
-  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <header class="site-header" id="topo">
@@ -28,6 +28,7 @@
       <div class="nav-links" data-menu>
         <a href="#produtos">Produtos</a>
         <a href="#servicos">Serviços</a>
+        <a href="#gerar-propaganda">Fazer Propaganda</a>
         <a href="#sobre">Sobre</a>
         <a href="#localizacao">Localização</a>
         <a class="btn btn-whatsapp" data-whatsapp-link href="#" target="_blank" rel="noopener">WhatsApp</a>
@@ -117,6 +118,66 @@
           <h3>Orçamento pelo WhatsApp</h3>
           <p>Envie sua lista, tire dúvidas e receba retorno rápido para planejar sua compra.</p>
         </article>
+      </div>
+    </section>
+
+    <section class="section ad-generator" id="gerar-propaganda">
+      <div class="section-heading">
+        <p class="eyebrow">Fazer Propaganda</p>
+        <h2>Gerador de Propaganda</h2>
+      </div>
+
+      <div class="generator-layout">
+        <form class="generator-form" id="adForm">
+          <label>
+            Selecionar produto
+            <!-- Altere as opções de produto do gerador neste select. -->
+            <select name="product" id="adProduct" required>
+              <option value="">Escolha um produto</option>
+              <option value="Ração">Ração</option>
+              <option value="Medicamento veterinário">Medicamento veterinário</option>
+              <option value="Ferramenta rural">Ferramenta rural</option>
+              <option value="Sementes">Sementes</option>
+              <option value="Adubo">Adubo</option>
+              <option value="Produto personalizado">Produto personalizado</option>
+            </select>
+          </label>
+
+          <label>
+            Observações
+            <!-- Altere o texto de ajuda do campo no placeholder abaixo. -->
+            <textarea name="notes" id="adNotes" rows="6" placeholder="Descreva como você quer a propaganda. Ex: promoção de ração para gado, destacar preço, entrega grátis, visual moderno, foco no WhatsApp." required></textarea>
+          </label>
+
+          <label>
+            Selecionar rede social
+            <!-- Altere as redes sociais e formatos correspondentes também no arquivo script.js. -->
+            <select name="social" id="adSocial" required>
+              <option value="">Escolha uma rede social</option>
+              <option value="instagram-feed">Instagram Feed</option>
+              <option value="instagram-stories">Instagram Stories</option>
+              <option value="facebook">Facebook</option>
+              <option value="whatsapp-status">WhatsApp Status</option>
+              <option value="tiktok">TikTok</option>
+            </select>
+          </label>
+
+          <p class="form-message" id="adMessage" aria-live="polite"></p>
+          <button class="btn btn-primary" type="submit">Gerar Propaganda</button>
+        </form>
+
+        <div class="ad-preview" id="adPreview" hidden>
+          <div class="preview-header">
+            <div>
+              <p class="eyebrow">Prévia da propaganda</p>
+              <h3 id="previewSize">Formato selecionado</h3>
+            </div>
+            <button class="btn btn-secondary" id="downloadAd" type="button">Baixar imagem</button>
+          </div>
+          <div class="canvas-frame">
+            <canvas id="adCanvas" width="1080" height="1080" aria-label="Prévia da propaganda gerada"></canvas>
+          </div>
+        </div>
       </div>
     </section>
 

@@ -1,4 +1,5 @@
 :root {
+  /* Altere as cores principais do site e das propagandas nestas variáveis. */
   --green-900: #183b26;
   --green-800: #225238;
   --green-700: #2f6b45;
@@ -426,7 +427,8 @@ label {
 }
 
 input,
-textarea {
+textarea,
+select {
   width: 100%;
   padding: 14px 16px;
   border: 1px solid rgba(24, 59, 38, 0.18);
@@ -441,9 +443,87 @@ textarea {
 }
 
 input:focus,
-textarea:focus {
+textarea:focus,
+select:focus {
   outline: 3px solid rgba(47, 107, 69, 0.18);
   border-color: var(--green-700);
+}
+
+.ad-generator {
+  border-top: 1px solid rgba(24, 59, 38, 0.12);
+}
+
+.generator-layout {
+  display: grid;
+  grid-template-columns: minmax(300px, 0.82fr) minmax(0, 1.18fr);
+  gap: 28px;
+  align-items: start;
+}
+
+.generator-form,
+.ad-preview {
+  border-radius: 8px;
+  background: var(--paper);
+  box-shadow: var(--shadow);
+}
+
+.generator-form {
+  display: grid;
+  gap: 16px;
+  padding: 28px;
+}
+
+.form-message {
+  min-height: 24px;
+  margin: 0;
+  color: #a03721;
+  font-weight: 800;
+}
+
+.form-message.is-success {
+  color: var(--green-700);
+}
+
+.ad-preview {
+  padding: 24px;
+}
+
+.preview-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  margin-bottom: 18px;
+}
+
+.preview-header h3 {
+  margin: 0;
+}
+
+.canvas-frame {
+  display: grid;
+  place-items: center;
+  max-height: 72vh;
+  padding: 14px;
+  overflow: auto;
+  border-radius: 8px;
+  background:
+    linear-gradient(45deg, rgba(24, 59, 38, 0.08) 25%, transparent 25%),
+    linear-gradient(-45deg, rgba(24, 59, 38, 0.08) 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, rgba(24, 59, 38, 0.08) 75%),
+    linear-gradient(-45deg, transparent 75%, rgba(24, 59, 38, 0.08) 75%);
+  background-color: #f2eadb;
+  background-position: 0 0, 0 10px, 10px -10px, -10px 0;
+  background-size: 20px 20px;
+}
+
+#adCanvas {
+  width: 100%;
+  max-width: 520px;
+  height: auto;
+  border-radius: 8px;
+  box-shadow: 0 16px 38px rgba(24, 59, 38, 0.22);
+  background: var(--white);
 }
 
 .footer {
@@ -520,8 +600,14 @@ textarea:focus {
   .testimonial-grid,
   .about,
   .location,
-  .contact {
+  .contact,
+  .generator-layout {
     grid-template-columns: 1fr;
+  }
+
+  .preview-header {
+    align-items: stretch;
+    flex-direction: column;
   }
 
   .about-content {
@@ -556,7 +642,9 @@ textarea:focus {
   }
 
   .hero-actions .btn,
-  .contact-form .btn {
+  .contact-form .btn,
+  .generator-form .btn,
+  .preview-header .btn {
     width: 100%;
   }
 
